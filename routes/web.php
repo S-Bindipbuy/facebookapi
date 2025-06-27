@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\MasterPageController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\FacebookController;
+use App\Http\Controllers\RegesterController;
+use Illuminate\Support\Facades\Route;
+//Middleware check login
+Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
+    Route::get('/profile', function () {
+        return view('Postpage.profile');
+    });
+    Route::put('updateprofile', [RegesterController::class, 'updateProfile'])->name('updateprofile');
+    Route::get('/allpost', function () {
+        return view('Postpage.allpost');
+    });
+    Route::get('/downloard', function () {
+        return view('Postpage.downloard');
+    });
+    Route::get('/clone', function () {
+        return view('Postpage.clone');
+    });
+    Route::get('/delete', function () {
+        return view('Postpage.delete');
+    });
+    Route::get('/textpost', function () {
+        return view('Postpage.textpost');
+    });
+    Route::post('posttext', [PostController::class, 'postText']);
+    Route::get('postvideo', function () {
+        return view('Postpage.videope');
+    });
+    Route::post('Uploadvideo', [FacebookController::class, "uploadVideo"]);
+    Route::get('/postphoto', function () {
+        return view('Postpage.postphoto');
+    });
+    Route::post('postphoto', [FacebookController::class, "uploadPhoto"]);
+    Route::get('/account', function () {
+    return view('Postpage.account');
+    });
+});
+
+
+//login and logout form
+Route::get('/', function () {
+    return view('Postpage.home');
+});
+Route::get('/contact', function () {
+    return view('Postpage.contact');
+});
+Route::get('/plan', function () {
+    return view('Postpage.plan');
+});
+Route::get('/login', function () {
+    return view('Postpage.login');
+})->name("login");
+Route::post('login', [RegesterController::class, 'login']);
+Route::post('logout', [RegesterController::class, 'logout'])->name("logout");
+Route::get('/regester', function () {
+    return view('Postpage.regester');
+})->name("register");
+Route::post('/regester', [RegesterController::class, 'register']);

@@ -1,0 +1,159 @@
+@extends('MasterPage.masterpage')
+@section('content')
+
+<title>Facebook Accounts</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+
+<!-- Main Wrapper -->
+<div class="w-[70%] mx-auto mt-6 text-sm">
+
+  <h3 class="text-base font-bold text-gray-900 mb-3 text-center">Facebook Accounts</h3>
+
+  <!-- Help Section -->
+  <div class="border border-yellow-300 bg-yellow-50 p-4 mb-6 leading-tight text-gray-700 rounded">
+    <div class="mb-2 font-semibold">How to Connect Facebook Account:</div>
+    <div class="mb-1">
+      Default App:
+      <span class="inline-flex items-center ml-1 text-red-600">
+        <i class="fas fa-square-full fa-[8px] mr-1"></i>
+        <a class="underline text-blue-700 hover:text-blue-900" href="https://youtu.be/luWQdUipxhg" target="_blank">
+          https://youtu.be/luWQdUipxhg
+        </a>
+      </span>
+    </div>
+    <div>
+      Access Token:
+      <span class="inline-flex items-center ml-1 text-red-600">
+        <i class="fas fa-square-full fa-[8px] mr-1"></i>
+        <a class="underline text-blue-700 hover:text-blue-900" href="https://youtu.be/I5jVz6bDZJ4" target="_blank">
+          https://youtu.be/I5jVz6bDZJ4
+        </a>
+      </span>
+    </div>
+  </div>
+
+  <!-- Account List -->
+  <div class="bg-gray-100 rounded-md p-5 text-gray-700">
+    <div class="mb-3 font-semibold border-b border-gray-300 pb-1">
+      Authorized Facebook Accounts:
+    </div>
+
+    <ul>
+      <li class="flex items-center justify-between border-b border-gray-300 py-2">
+        <div class="flex items-center space-x-3">
+          <img class="w-8 h-8 rounded-full object-cover" src="https://storage.googleapis.com/a1aa/image/7a3f2345-ae65-41d5-f904-fd947d7ecbe5.jpg" />
+          <span class="text-gray-600 text-sm">Samai</span>
+        </div>
+        <i class="fas fa-circle text-red-600 text-xs"></i>
+      </li>
+      <li class="flex items-center justify-between py-2">
+        <div class="flex items-center space-x-3">
+          <img class="w-8 h-8 rounded-full object-cover" src="https://storage.googleapis.com/a1aa/image/56f64938-d73a-4e14-36e1-0c821bf5302e.jpg" />
+          <span class="text-gray-600 text-sm">ミアン サムナン</span>
+        </div>
+        <i class="fas fa-circle text-red-600 text-xs"></i>
+      </li>
+    </ul>
+
+    <!-- Add New Button -->
+    <div class="mt-4 text-center">
+      <button onclick="document.getElementById('addModal').classList.remove('hidden')" class="bg-blue-700 text-white text-xs px-4 py-1 rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+        <i class="fas fa-plus mr-1 text-xs"></i>
+        Add New
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="addModal" class="hidden fixed inset-0 z-50 bg-black bg-opacity-30 backdrop-blur-sm flex items-center justify-center min-h-screen">
+  <div class="bg-white rounded-md p-6 w-[90%] max-w-md shadow-xl max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-base font-semibold text-gray-700">Connect New Facebook Account</h2>
+      <button onclick="document.getElementById('addModal').classList.add('hidden')" class="text-red-600 hover:text-red-800 text-sm">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="border border-gray-300 rounded-lg mb-4">
+      <!-- Tabs -->
+      <div class="flex border-b border-gray-300 text-sm font-semibold">
+        <button
+          type="button"
+          onclick="showTab('defaultApp')"
+          id="tabDefault"
+          class="bg-blue-300 text-blue-800 px-4 py-1 rounded-t-md focus:outline-none"
+        >
+          Default App
+        </button>
+        <button
+          type="button"
+          onclick="showTab('accessToken')"
+          id="tabToken"
+          class="text-orange-400 px-4 py-1 rounded-t-md border border-t-0 border-r-0 border-l-0 border-gray-300 focus:outline-none"
+        >
+          Access Token
+        </button>
+      </div>
+
+      <!-- Default App Form -->
+      <form id="defaultApp" class="p-4 text-sm block">
+        <div class="text-center">
+          <button
+            type="submit"
+            class="bg-blue-600 text-white text-xs font-semibold px-4 py-1 rounded flex items-center justify-center mx-auto space-x-1"
+          >
+            <i class="fas fa-save text-xs"></i>
+            <span>Connect with Facebook</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Access Token Form -->
+      <form id="accessToken" class="p-4 text-sm hidden">
+        <label class="font-semibold block mb-2">Please enter Access Token:</label>
+        <input
+          type="text"
+          placeholder="Access Token"
+          class="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        />
+        <div class="text-center">
+          <button
+            type="submit"
+            class="bg-blue-600 text-white text-xs font-semibold px-4 py-1 rounded flex items-center justify-center mx-auto space-x-1"
+          >
+            <i class="fas fa-save text-xs"></i>
+            <span>Save</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Tab Switch Script -->
+<script>
+  function showTab(tab) {
+    const defaultApp = document.getElementById('defaultApp');
+    const accessToken = document.getElementById('accessToken');
+    const tabDefault = document.getElementById('tabDefault');
+    const tabToken = document.getElementById('tabToken');
+
+    if (tab === 'defaultApp') {
+      defaultApp.classList.remove('hidden');
+      accessToken.classList.add('hidden');
+      tabDefault.classList.add('bg-blue-300', 'text-blue-800');
+      tabToken.classList.remove('bg-blue-300', 'text-blue-800');
+      tabToken.classList.add('text-orange-400');
+    } else {
+      accessToken.classList.remove('hidden');
+      defaultApp.classList.add('hidden');
+      tabToken.classList.add('bg-blue-300', 'text-blue-800');
+      tabDefault.classList.remove('bg-blue-300', 'text-blue-800');
+      tabDefault.classList.add('text-orange-400');
+    }
+  }
+</script>
+
+@endsection
