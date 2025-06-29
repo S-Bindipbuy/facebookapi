@@ -15,6 +15,7 @@ return new class extends Migration
             $table -> id();
             $table ->string("token");
             $table ->foreignIdFor(\App\Models\User::class);
+            // $table ->string("type");
             $table ->timestamps();
         });
     }
