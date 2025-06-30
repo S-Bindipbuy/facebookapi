@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\MasterPageController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\FacebookController;
 use App\Http\Controllers\RegesterController;
 use Illuminate\Support\Facades\Route;
@@ -42,9 +43,9 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
 
 
 //login and logout form
-Route::get('/', function () {
-    return view('Postpage.home');
-});
+// Route::get('/', function () {
+//     return view('Postpage.home');
+// });
 Route::get('/contact', function () {
     return view('Postpage.contact');
 });
@@ -60,3 +61,5 @@ Route::get('/regester', function () {
     return view('Postpage.regester');
 })->name("register");
 Route::post('/regester', [RegesterController::class, 'register']);
+
+Route::get("/", [AccountController::class, 'getPage']);

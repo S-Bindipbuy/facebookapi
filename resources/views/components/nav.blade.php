@@ -10,7 +10,7 @@
                      <x-breadcrumb :active="request()->is('/')" link="/" icon="fas fa-home">Home</x-breadcrumb>
                 </li>
                 <li class="flex items-center space-x-2 hover:bg-blue-600 rounded px-3 py-2 cursor-pointer">
-                     <x-breadcrumb :active="request()->is('plan')" link="/plan" icon="fas fa-dollar-sign"> Plans &amp; Pricing</x-breadcrumb>      
+                     <x-breadcrumb :active="request()->is('plan')" link="/plan" icon="fas fa-dollar-sign"> Plans &amp; Pricing</x-breadcrumb>
                 </li>
                 <li class="flex items-center space-x-2 hover:bg-blue-600 rounded px-3 py-2 cursor-pointer">
                     <x-breadcrumb :active="request()->is('contact')" link="/contact" icon="fas fa-envelope">Contact Us</x-breadcrumb>
@@ -41,5 +41,5 @@
         </ul>
     </aside>
     <!-- Overlay behind sidebar when open -->
-    <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40 sm:hidden">
+    <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black opacity-50 hidden z-40 sm:hidden">
     </div>
