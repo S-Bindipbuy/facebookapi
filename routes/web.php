@@ -5,6 +5,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\FacebookController;
 use App\Http\Controllers\RegesterController;
+use App\Models\AccountFacebook;
 use Illuminate\Support\Facades\Route;
 //Middleware check login
 Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
@@ -62,4 +63,6 @@ Route::get('/regester', function () {
 })->name("register");
 Route::post('/regester', [RegesterController::class, 'register']);
 
-Route::get("/", [AccountController::class, 'getPage']);
+Route::get("/account", [AccountController::class, 'getallPage']);
+
+Route::post('/tokenstore',[AccountController::class,'tokenstore']);

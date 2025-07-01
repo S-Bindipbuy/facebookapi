@@ -3,15 +3,21 @@
 namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use App\Models\AccountFacebook;
+use Illuminate\Support\Facades\Auth;
 
 class AccountController extends Controller
 {
 
-    public function getPage()
+    public function getPage($id)
     {
-        $userToken = request()->query('token');
+        
+        $userToken = Auth::user()->getfbaccount -> find($id);
+        if(!isset($userToken)){
+            return [$id=>[]];
+        }
         $response = Http::get("https://graph.facebook.com/me/accounts", [
-            'access_token' => $userToken
+            'access_token' => $userToken ->token
         ]);
 
         $data = $response->json();
@@ -41,13 +47,37 @@ class AccountController extends Controller
         });
 
         $this->saveSelectedPage($data, $userToken);
-
-        return response()->json([
-            'status' => 'success',
-            'pages' => $pages
-        ]);
+        return [$id=>$pages];
     }
-
+    public function getallpage(){
+        $alluser = Auth::user()->getfbaccount;
+        if(!isset($alluser)){
+        return view("Postpage.account",['pages'=>[],'usersaccount'=>[]]);
+        }
+        $pages = [];
+        $profiles =[];
+        foreach($alluser as $user){
+            $profiles[]= $this->getuserprofile($user);
+           $pages[] = $this->getPage($user->id);
+        }
+        return view("Postpage.account",['pages'=>$pages,'usersaccount'=>$profiles]);
+    }
+    public function getuserprofile($user){
+        $accounts=Http::get("https://graph.facebook.com/v23.0/me?fields=id,name",[
+            'access_token' => $user -> token,
+        ]);
+        $profile=Http::get("https://graph.facebook.com/v23.0/{$accounts['id']}/picture",[
+             'access_token' => $user -> token,
+                'redirect' => 'false',
+                'type' => 'square'
+        ]);
+              $pictureData = $profile->json();
+               return [
+                'profile_id' => $user['id'] ?? null,
+                'profile_name' => $accounts['name'] ?? null,
+                'picture_url' => $pictureData['data']['url'] ?? null,
+            ];
+    }
     public function saveSelectedPage($data, $userToken): void
     {
         $cleanPages = collect($data['data'] ?? [])->map(function ($page) use ($userToken) {
@@ -68,4 +98,14 @@ class AccountController extends Controller
 
         session(['Pages' => $cleanPages]);
     }
+
+    public function tokenstore(Request $tokenstore){
+        $accounts = $tokenstore -> token;
+        $data = new AccountFacebook();
+        $data -> token = $accounts;
+        $data -> user_id = Auth::user() -> id;
+        $data -> save();
+        return redirect('account');
+    }
+
 }

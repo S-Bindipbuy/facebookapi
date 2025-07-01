@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
 
 <!-- Main Wrapper -->
-<div class="w-[70%] mx-auto mt-6 text-sm">
+<div class="w-full md:w-[90%] lg:w-[70%] mx-auto mt-6 text-sm">
 
   <h3 class="text-base font-bold text-gray-900 mb-3 text-center">Facebook Accounts</h3>
 
@@ -40,20 +40,17 @@
     </div>
 
     <ul>
-      <li class="flex items-center justify-between border-b border-gray-300 py-2">
+      @foreach($pages as $item1)
+      @foreach ($item1 as $item2)
+          <li class="flex items-center justify-between border-b border-gray-300 py-2">
         <div class="flex items-center space-x-3">
-          <img class="w-8 h-8 rounded-full object-cover" src="https://storage.googleapis.com/a1aa/image/7a3f2345-ae65-41d5-f904-fd947d7ecbe5.jpg" />
-          <span class="text-gray-600 text-sm">Samai</span>
+          <img class="w-8 h-8 rounded-full object-cover" src="{{$item2["picture_url"]}}" />
+          <span class="text-gray-600 text-sm">{{$item2["name"]}}</span>
         </div>
-        <i class="fas fa-circle text-red-600 text-xs"></i>
+        <i class="fas fa-circle text-red-600 text-xs" title="Disconnected"></i>
       </li>
-      <li class="flex items-center justify-between py-2">
-        <div class="flex items-center space-x-3">
-          <img class="w-8 h-8 rounded-full object-cover" src="https://storage.googleapis.com/a1aa/image/56f64938-d73a-4e14-36e1-0c821bf5302e.jpg" />
-          <span class="text-gray-600 text-sm">ミアン サムナン</span>
-        </div>
-        <i class="fas fa-circle text-red-600 text-xs"></i>
-      </li>
+      @endforeach
+      @endforeach
     </ul>
 
     <!-- Add New Button -->
@@ -68,7 +65,7 @@
 
 <!-- MODAL -->
 <div id="addModal" class="hidden fixed inset-0 z-50 bg-black bg-opacity-30 backdrop-blur-sm flex items-center justify-center min-h-screen">
-  <div class="bg-white rounded-md p-6 w-[90%] max-w-md shadow-xl max-h-[90vh] overflow-y-auto">
+  <div class="bg-white rounded-md p-6 w-[90%] max-w-md shadow-xl max-h-[90vh] overflow-y-auto relative">
     <div class="flex justify-between items-center mb-4">
       <h2 class="text-base font-semibold text-gray-700">Connect New Facebook Account</h2>
       <button onclick="document.getElementById('addModal').classList.add('hidden')" class="text-red-600 hover:text-red-800 text-sm">
@@ -111,9 +108,10 @@
       </form>
 
       <!-- Access Token Form -->
-      <form id="accessToken" class="p-4 text-sm hidden">
+      <form id="accessToken" action="/tokenstore" method="POST" class="p-4 text-sm hidden">
+        @csrf
         <label class="font-semibold block mb-2">Please enter Access Token:</label>
-        <input
+        <input name="token"
           type="text"
           placeholder="Access Token"
           class="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -132,7 +130,7 @@
   </div>
 </div>
 
-<!-- Tab Switch Script -->
+<!-- JavaScript for Tabs & Modal ESC/Click Outside -->
 <script>
   function showTab(tab) {
     const defaultApp = document.getElementById('defaultApp');
@@ -144,16 +142,31 @@
       defaultApp.classList.remove('hidden');
       accessToken.classList.add('hidden');
       tabDefault.classList.add('bg-blue-300', 'text-blue-800');
+      tabDefault.classList.remove('text-orange-400');
       tabToken.classList.remove('bg-blue-300', 'text-blue-800');
       tabToken.classList.add('text-orange-400');
     } else {
       accessToken.classList.remove('hidden');
       defaultApp.classList.add('hidden');
       tabToken.classList.add('bg-blue-300', 'text-blue-800');
+      tabToken.classList.remove('text-orange-400');
       tabDefault.classList.remove('bg-blue-300', 'text-blue-800');
       tabDefault.classList.add('text-orange-400');
     }
   }
+
+  // Close modal with ESC key or clicking outside
+  const modal = document.getElementById('addModal');
+  window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      modal.classList.add('hidden');
+    }
+  });
+  window.addEventListener('click', function(e) {
+    if (e.target === modal) {
+      modal.classList.add('hidden');
+    }
+  });
 </script>
 
 @endsection
