@@ -3,6 +3,7 @@
 use App\Http\Controllers\MasterPageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\FacebookController;
 use App\Http\Controllers\RegesterController;
 use App\Models\AccountFacebook;
@@ -45,6 +46,7 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::post('/tokenstore',[AccountController::class,'tokenstore']);
 });
 
+Route::get('/downloadimage',[DownloadController::class,'downloadProfilePicture']);
 
 //login and logout form
 // Route::get('/', function () {

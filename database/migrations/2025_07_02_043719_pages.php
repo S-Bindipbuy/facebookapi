@@ -13,8 +13,11 @@ return new class extends Migration
     {
         Schema::create('pages',function(Blueprint $table){
             $table -> id();
+            $table ->string("name");
+            $table ->string("pageid");
             $table -> string("token");
             $table -> string("pictures");
+            $table -> timestamp("expired");
             $table -> foreignIdFor(\App\Models\AccountFacebook::class);
             $table -> timestamps();
         });

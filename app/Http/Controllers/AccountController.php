@@ -62,6 +62,9 @@ class AccountController extends Controller
         }
         return view("Postpage.account",['pages'=>$pages,'usersaccount'=>$profiles]);
     }
+    public function saveaccount(){
+        
+    }
     public function getuserprofile($user){
         $accounts=Http::get("https://graph.facebook.com/v23.0/me?fields=id,name",[
             'access_token' => $user -> token,
