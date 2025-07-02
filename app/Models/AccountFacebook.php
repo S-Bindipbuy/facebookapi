@@ -13,4 +13,8 @@ class AccountFacebook extends Model
         return $this->belongsTo(User::class);
 
     }
+    public function getpages(){
+        return $this->hasMany(Pages::class);
+
+    }
 }
