@@ -107,5 +107,10 @@ class AccountController extends Controller
         $data -> save();
         return redirect('account');
     }
+    public function deleteaccount(){
+        $userid = request()->id;
+        AccountFacebook::find($userid)->delete();
+        return redirect("account");
+    }
 
 }

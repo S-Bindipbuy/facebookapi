@@ -40,6 +40,9 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::get('/account', function () {
     return view('Postpage.account');
     });
+    Route::get("/account", [AccountController::class, 'getallPage']);
+    Route::post('/deleteaccount',[AccountController::class,'deleteaccount']);
+    Route::post('/tokenstore',[AccountController::class,'tokenstore']);
 });
 
 
@@ -63,6 +66,3 @@ Route::get('/regester', function () {
 })->name("register");
 Route::post('/regester', [RegesterController::class, 'register']);
 
-Route::get("/account", [AccountController::class, 'getallPage']);
-
-Route::post('/tokenstore',[AccountController::class,'tokenstore']);
