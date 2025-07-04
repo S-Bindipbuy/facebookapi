@@ -25,7 +25,7 @@
         <label class="flex items-center gap-1 cursor-pointer">
             <input class="w-4 h-4" type="checkbox" />
             <span>
-                Select All
+                Select All Pages
             </span>
         </label>
         <span class="bg-gray-700 rounded px-2 py-0.5">

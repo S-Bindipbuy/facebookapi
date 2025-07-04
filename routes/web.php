@@ -27,9 +27,7 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::get('/delete', function () {
         return view('Postpage.delete');
     });
-    Route::get('/textpost', function () {
-        return view('Postpage.textpost',["showaccount"=>Auth::user()->getfbaccount]);
-    });
+    Route::get('/textpost', [AccountController::class, "showaccount"]);
     Route::post('/textpost', [PostController::class, 'postText']);
     Route::get('postvideo', function () {
         return view('Postpage.videope');
@@ -42,7 +40,6 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::get('/account', function () {
     return view('Postpage.account');
     });
-    Route::get("/showaccount", [AccountController::class, 'showaccount']);
     Route::get("/account", [AccountController::class, 'index']);
     Route::post('/deleteaccount',[AccountController::class,'deleteaccount']);
     Route::post('/saveaccount',[AccountController::class,'saveaccount']);
