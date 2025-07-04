@@ -41,18 +41,18 @@
             </div>
 
             <ul>
-                @foreach ($usersaccount as $profile)
+                @foreach ($profileshow as $profile)
                     <li class="flex items-center justify-between border-b border-gray-300 py-2">
                         <div class="flex items-center space-x-3">
-                            <img class="w-8 h-8 rounded-full object-cover" src="{{ $profile['picture_url'] }}"
-                                alt="Profile Image" />
-                            <span class="text-gray-600 text-sm">{{ $profile['profile_name'] }}</span>
+                            <img class="w-8 h-8 rounded-full object-cover"
+                                src="{{ asset('images/' . $profile['pictures']) }}" alt="Profile Image" />
+                            <span class="text-gray-600 text-sm">{{ $profile['name'] }}</span>
                         </div>
 
                         <!-- Delete Form -->
                         <form action="/deleteaccount" method="POST">
                             @csrf
-                            <input type="hidden" name="id" value="{{ $profile['profile_id'] }}">
+                            <input type="hidden" name="id" value="{{ $profile['id'] }}">
                             <button type="submit" title="Disconnect">
                                 <svg width="14" height="14" class="text-red-600 fill-current hover:text-red-800"
                                     xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
@@ -64,6 +64,7 @@
                     </li>
                 @endforeach
             </ul>
+
 
 
 
@@ -115,7 +116,7 @@
                 </form>
 
                 <!-- Access Token Form -->
-                <form id="accessToken" action="/tokenstore" method="POST" class="p-4 text-sm hidden">
+                <form id="accessToken" action="/saveaccount" method="POST" class="p-4 text-sm hidden">
                     @csrf
                     <label class="font-semibold block mb-2">Please enter Access Token:</label>
                     <input name="token" type="text" placeholder="Access Token"

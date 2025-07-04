@@ -6,6 +6,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\FacebookController;
 use App\Http\Controllers\RegesterController;
+use Illuminate\Support\Facades\Auth;
 use App\Models\AccountFacebook;
 use Illuminate\Support\Facades\Route;
 //Middleware check login
@@ -27,9 +28,9 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
         return view('Postpage.delete');
     });
     Route::get('/textpost', function () {
-        return view('Postpage.textpost');
+        return view('Postpage.textpost',["showaccount"=>Auth::user()->getfbaccount]);
     });
-    Route::post('posttext', [PostController::class, 'postText']);
+    Route::post('/textpost', [PostController::class, 'postText']);
     Route::get('postvideo', function () {
         return view('Postpage.videope');
     });
@@ -41,17 +42,16 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::get('/account', function () {
     return view('Postpage.account');
     });
-    Route::get("/account", [AccountController::class, 'getallPage']);
+    Route::get("/showaccount", [AccountController::class, 'showaccount']);
+    Route::get("/account", [AccountController::class, 'index']);
     Route::post('/deleteaccount',[AccountController::class,'deleteaccount']);
-    Route::post('/tokenstore',[AccountController::class,'tokenstore']);
+    Route::post('/saveaccount',[AccountController::class,'saveaccount']);
 });
 
-Route::get('/downloadimage',[DownloadController::class,'downloadProfilePicture']);
-
 //login and logout form
-// Route::get('/', function () {
-//     return view('Postpage.home');
-// });
+Route::get('/', function () {
+    return view('Postpage.home');
+});
 Route::get('/contact', function () {
     return view('Postpage.contact');
 });

@@ -1,93 +1,53 @@
 @extends('MasterPage.masterpage')
 @section('content')
-    <div class="max-w-4xl mx-auto p-4">
-        <h2 class="font-bold text-lg mb-4">Post Text, Link to Pages</h2>
-
-        {{-- Success/Error messages --}}
-        @if (session('success'))
-            <div class="bg-green-100 text-green-800 border border-green-300 px-4 py-2 rounded mb-4">
-                {{ session('success') }}
-            </div>
-        @elseif(session('error'))
-            <div class="bg-red-100 text-red-800 border border-red-300 px-4 py-2 rounded mb-4">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        <!-- 🔄 Loading Spinner -->
-        <div id="loadingSpinner" class="hidden mb-4 flex items-center gap-2 text-sm text-blue-700">
-            <svg class="animate-spin h-4 w-4 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none"
-                 viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10"
-                        stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor"
-                      d="M4 12a8 8 0 018-8v8H4z"></path>
-            </svg>
-            <span>Posting, please wait...</span>
+    <div class="w-full max-w-none mx-auto p-6 sm:w-[100vw] md:w-[70vw]">
+        <h2 class="font-semibold text-gray-900 text-lg mb-4">
+            Post Text, Link to Pages
+        </h2>
+        <div class="bg-gray-100 rounded-lg p-4">
+            <h3 class="font-semibold text-gray-900 mb-2">
+                Choose an account
+            </h3>
+            <ul class="divide-y divide-gray-200 border border-gray-200 rounded-md overflow-hidden">
+                @foreach ($showaccount as $profile)
+                    <li class="flex items-center justify-between border-b border-gray-300 py-2">
+                        <div class="flex items-center space-x-3">
+                            <img class="w-8 h-8 rounded-full object-cover" src="{{ asset('images/' . $profile['pictures']) }}"
+                                alt="Profile Image" />
+                            <span class="text-gray-600 text-sm">{{ $profile['name'] }}</span>
+                        </div>
+                @endforeach
+            </ul>
         </div>
-
-        <form method="POST" action="posttext">
-            @csrf
-
-            <section class="mb-6 rounded-lg border border-gray-200 bg-gray-100 p-4">
-                <h3 class="font-semibold mb-3">Choose an account</h3>
-                <div class="bg-white flex items-center gap-3 px-4 py-2 rounded">
-                    <img alt="Profile Image" class="w-10 h-10 rounded-full object-cover" height="40"
-                         src="https://storage.googleapis.com/a1aa/image/ff197e69-4180-49f5-f5be-4ebf49aa6d60.jpg"
-                         width="40" />
-                    <span class="text-sm">Keo Asya</span>
-                </div>
-                <a class="text-blue-600 text-sm mt-2 inline-block" href="#">Change Account</a>
-            </section>
-
-            <section class="rounded-lg border border-gray-200 bg-gray-100 p-4">
-                <h3 class="font-semibold mb-3">Post Data:</h3>
-
-                {{-- Link input --}}
-                <input name="link"
-                       class="w-full border border-gray-300 rounded px-3 py-2 mb-2 text-sm placeholder-gray-500"
-                       placeholder="Link to share" type="text" value="{{ old('link') }}" />
-
-                {{-- Caption textarea --}}
-                <textarea name="caption"
-                          class="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-sm font-mono placeholder-gray-500 resize-y"
-                          placeholder="Caption" rows="5">{{ old('caption') }}</textarea>
-
-                <div class="mb-4">
-                    <label class="block font-semibold text-sm mb-1">Text Background:</label>
-                    <button aria-label="Add text background"
-                            class="w-16 h-16 border border-gray-300 bg-white flex items-center justify-center text-blue-700 text-4xl font-bold rounded"
-                            type="button">
-                        +
-                    </button>
-                </div>
-
-                <div class="flex gap-4 text-xs mt-2">
-                    <label class="flex items-center gap-1 text-orange-600">
-                        <input type="radio" name="publish" value="now" checked /> Publish Now
-                    </label>
-                    <label class="flex items-center gap-1 text-blue-700">
-                        <input type="radio" name="publish" value="schedule" /> Schedule
-                    </label>
-                </div>
-
-                <div class="mt-4 flex justify-end">
-                    <button
-                        class="bg-green-600 text-white font-semibold text-xs px-5 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400"
-                        type="submit">
-                        Post
-                    </button>
-                </div>
-            </section>
-        </form>
     </div>
-
-    <script>
-        const form = document.querySelector('form');
-        const spinner = document.getElementById('loadingSpinner');
-
-        form.addEventListener('submit', () => {
-            spinner.classList.remove('hidden');
-        });
-    </script>
+    <div
+        class="fixed bottom-0 left-0 w-full bg-gray-600 bg-opacity-90 text-white flex items-center gap-3 px-4 py-2 text-xs select-none">
+        <label class="flex items-center gap-1 cursor-pointer">
+            <input class="w-4 h-4" type="checkbox" />
+            <span>
+                Select All
+            </span>
+        </label>
+        <span class="bg-gray-700 rounded px-2 py-0.5">
+            0
+        </span>
+        <div class="flex-grow">
+        </div>
+        <select class="bg-white text-gray-900 text-xs rounded px-2 py-1 outline-none">
+            <option>
+                Delay 5 sec
+            </option>
+            <option>
+                Delay 10 sec
+            </option>
+            <option>
+                Delay 15 sec
+            </option>
+        </select>
+        <button class="ml-2 bg-blue-600 hover:bg-blue-700 rounded px-4 py-1 text-xs font-semibold flex items-center gap-1">
+            POST
+            <i class="fas fa-arrow-right">
+            </i>
+        </button>
+    </div>
 @endsection

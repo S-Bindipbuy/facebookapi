@@ -1,119 +1,129 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
-use App\Models\AccountFacebook;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
+use App\Models\AccountFacebook;
 
 class AccountController extends Controller
 {
-
-    public function getPage($id)
+    /**
+     * Show all linked Facebook accounts for the authenticated user.
+     */
+    public function index()
     {
+        $userprofile = Auth::user()->getfbaccount;
+        return view('Postpage.account', ["profileshow" => $userprofile]);
+    }
+    public function showaccount(){
+        $userprofile = Auth::user()->getfbaccount;
+        return view('Postpage.textpost', ["showaccount" => $userprofile]);
         
-        $userToken = Auth::user()->getfbaccount -> find($id);
-        if(!isset($userToken)){
-            return [$id=>[]];
-        }
-        $response = Http::get("https://graph.facebook.com/me/accounts", [
-            'access_token' => $userToken ->token
+    }
+
+    /**
+     * Handle saving a new Facebook account using access token.
+     */
+    public function saveaccount()
+    {
+        $validated = request()->validate([
+            "token" => "required|string"
         ]);
+
+        try {
+            $this->getUserProfile($validated["token"]);
+            return redirect('account')->with('success', 'Facebook account saved successfully.');
+        } catch (\Exception $e) {
+            return back()->withErrors($e->getMessage());
+        }
+    }
+
+    /**
+     * Fetch user profile from Facebook Graph API and save to DB.
+     */
+    public function getUserProfile($token)
+    {
+        // Call Facebook Graph API
+        $response = Http::get("https://graph.facebook.com/v23.0/me", [
+            'fields' => 'id,name,picture.height(100).width(100)',
+            'access_token' => $token,
+        ]);
+
+        if ($response->failed()) {
+            throw new \Exception('Failed to retrieve user profile from Facebook.');
+        }
 
         $data = $response->json();
 
-        if (isset($data['error'])) {
-            return response()->json([
-                'status' => 'error',
-                'message' => $data['error']['message'] ?? 'Unknown error',
-                'code' => $data['error']['code'] ?? 0
-            ], 400);
+        $profile = [
+            'id' => $data['id'] ?? null,
+            'name' => $data['name'] ?? null,
+            'picture' => $data['picture']['data']['url'] ?? null,
+        ];
+
+        if (!$profile['id'] || !$profile['name'] || !$profile['picture']) {
+            throw new \Exception('Incomplete data returned from Facebook.');
         }
 
-        $pages = collect($data['data'] ?? [])->map(function ($page) use ($userToken) {
-            $pictureResponse = Http::get("https://graph.facebook.com/{$page['id']}/picture", [
-                'access_token' => $userToken,
-                'redirect' => 'false',
-                'type' => 'square'
-            ]);
+        // Prevent duplicate account for the same user
+        $existing = AccountFacebook::where('userfb', $profile["id"])
+            ->where('user_id', Auth::id())
+            ->first();
 
-            $pictureData = $pictureResponse->json();
-
-            return [
-                'id' => $page['id'] ?? null,
-                'name' => $page['name'] ?? null,
-                'picture_url' => $pictureData['data']['url'] ?? null,
-            ];
-        });
-
-        $this->saveSelectedPage($data, $userToken);
-        return [$id=>$pages];
-    }
-    public function getallpage(){
-        $alluser = Auth::user()->getfbaccount;
-        if(!isset($alluser)){
-        return view("Postpage.account",['pages'=>[],'usersaccount'=>[]]);
+        if ($existing) {
+            throw new \Exception('This Facebook account is already added.');
         }
-        $pages = [];
-        $profiles =[];
-        foreach($alluser as $user){
-            $profiles[]= $this->getuserprofile($user);
-           $pages[] = $this->getPage($user->id);
-        }
-        return view("Postpage.account",['pages'=>$pages,'usersaccount'=>$profiles]);
-    }
-    public function saveaccount(){
-        
-    }
-    public function getuserprofile($user){
-        $accounts=Http::get("https://graph.facebook.com/v23.0/me?fields=id,name",[
-            'access_token' => $user -> token,
+
+        // Download profile picture
+        $filename = $this->downloadProfilePicture($profile["picture"]);
+
+        // Save to database
+        AccountFacebook::create([
+            'userfb'   => $profile["id"],
+            'name'     => $profile["name"],
+            'token'    => $token,
+            'pictures' => $filename,
+            'expired'  => now()->addDays(60), // estimated expiry
+            'user_id'  => Auth::id(),
         ]);
-        $profile=Http::get("https://graph.facebook.com/v23.0/{$accounts['id']}/picture",[
-             'access_token' => $user -> token,
-                'redirect' => 'false',
-                'type' => 'square'
-        ]);
-              $pictureData = $profile->json();
-               return [
-                'profile_id' => $user['id'] ?? null,
-                'profile_name' => $accounts['name'] ?? null,
-                'picture_url' => $pictureData['data']['url'] ?? null,
-            ];
     }
-    public function saveSelectedPage($data, $userToken): void
+
+    /**
+     * Download and store profile picture locally.
+     */
+    protected function downloadProfilePicture($url)
     {
-        $cleanPages = collect($data['data'] ?? [])->map(function ($page) use ($userToken) {
-            $pictureResponse = Http::get("https://graph.facebook.com/{$page['id']}/picture", [
-                'access_token' => $userToken,
-                'redirect' => 'false',
-                'type' => 'square'
-            ]);
+        $contents = file_get_contents($url);
+        $filename = 'fb_profile_' . uniqid() . '.jpg';
+        $directory = public_path('images');
 
-            $pictureData = $pictureResponse->json();
+        if (!file_exists($directory)) {
+            mkdir($directory, 0777, true);
+        }
 
-            return [
-                'page_id' => $page['id'] ?? null,
-                'page_name' => $page['name'] ?? null,
-                'page_token' => $page['access_token'] ?? null,
-            ];
-        })->toArray();
+        $path = $directory . '/' . $filename;
+        file_put_contents($path, $contents);
 
-        session(['Pages' => $cleanPages]);
+        return $filename;
     }
 
-    public function tokenstore(Request $tokenstore){
-        $accounts = $tokenstore -> token;
-        $data = new AccountFacebook();
-        $data -> token = $accounts;
-        $data -> user_id = Auth::user() -> id;
-        $data -> save();
-        return redirect('account');
-    }
-    public function deleteaccount(){
-        $userid = request()->id;
-        AccountFacebook::find($userid)->delete();
-        return redirect("account");
-    }
+    /**
+     * Delete a Facebook account entry by ID.
+     */
+    public function deleteaccount()
+    {
+        $account = AccountFacebook::findOrFail(request()->id);
 
+        // Optional: delete local image
+        $imagePath = public_path('images/' . $account->pictures);
+        if (File::exists($imagePath)) {
+            File::delete($imagePath);
+        }
+
+        $account->delete();
+        return redirect("account")->with('success', 'Facebook account deleted.');
+    }
 }
