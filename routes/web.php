@@ -7,6 +7,7 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\FacebookController;
 use App\Http\Controllers\RegesterController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ImageController;
 use App\Models\AccountFacebook;
 use Illuminate\Support\Facades\Route;
 //Middleware check login
@@ -32,11 +33,11 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     });
     Route::post('/textpost', [PostController::class, 'postText']);
     Route::get('postvideo', function () {
-        return view('Postpage.videope');
+        return view('Postpage.videope',["showaccount"=>Auth::user()->getfbaccount]);
     });
     Route::post('Uploadvideo', [FacebookController::class, "uploadVideo"]);
     Route::get('/postphoto', function () {
-        return view('Postpage.postphoto');
+        return view('Postpage.postphoto',["showaccount"=>Auth::user()->getfbaccount]);
     });
     Route::post('postphoto', [FacebookController::class, "uploadPhoto"]);
     Route::get('/account', function () {
@@ -47,6 +48,13 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::post('/deleteaccount',[AccountController::class,'deleteaccount']);
     Route::post('/saveaccount',[AccountController::class,'saveaccount']);
 });
+
+
+
+Route::get('/addimage', [ImageController::class, 'showimage']);
+Route::post('/upload-image', [ImageController::class, 'upload']);
+
+
 
 //login and logout form
 Route::get('/', function () {

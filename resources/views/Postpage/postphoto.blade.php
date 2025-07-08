@@ -1,177 +1,115 @@
 @extends('MasterPage.masterpage')
 @section('content')
 
-<title>Upload Photos</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
-
-<div class="max-w-4xl mx-auto w-full md:w-[70%] lg:w-[40%] mt-6 bg-gray-200 rounded-lg p-5 shadow-lg">
-    <h2 class="font-bold text-lg mb-4 text-center">Post Photos to Pages</h2>
-
-    <!-- Progress and Message -->
-    <div id="progressContainer" class="hidden mb-3">
-        <div class="w-full bg-gray-300 rounded-full overflow-hidden">
-            <div id="progressBar" class="bg-green-500 h-2 w-0 transition-all duration-300"></div>
-        </div>
-        <p id="percentText" class="text-xs mt-1 text-right text-gray-700">0%</p>
-
-        <!-- Uploading Spinner -->
-        <div id="uploadingSpinner" class="hidden flex items-center gap-2 text-sm text-gray-700 mt-2">
-            <svg class="animate-spin h-4 w-4 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none"
-                viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-            </svg>
-            <span>Uploading...</span>
-        </div>
+<div class="w-full max-w-none mx-auto p-6 sm:w-[100vw] md:w-[70vw]">
+    <h2 class="font-semibold text-gray-900 text-lg mb-4">
+            Post Photo to Pages
+        </h2>
+    {{-- Account Selection (Always Visible) --}}
+    <div id="accountSelection" class="bg-gray-100 rounded-lg p-4 mb-6">
+        <h3 class="font-semibold text-gray-900 mb-2">Choose an account</h3>
+        <ul class="divide-y divide-gray-200 border border-gray-200 rounded-md overflow-hidden">
+            @foreach ($showaccount as $profile)
+                <li onclick="selectAccount('{{ $profile['id'] }}', '{{ $profile['name'] }}')" class="cursor-pointer hover:bg-gray-200 transition flex items-center justify-between py-2 px-3">
+                    <div class="flex items-center space-x-3">
+                        <img class="w-8 h-8 rounded-full object-cover" src="{{ asset('images/' . $profile['pictures']) }}" alt="Profile Image" />
+                        <span class="text-gray-600 text-sm">{{ $profile['name'] }}</span>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
     </div>
 
-    <!-- Success Message -->
-    <div id="successMessage" class="hidden bg-green-100 text-green-800 px-4 py-2 rounded mb-3 text-sm">
-        Photo uploaded successfully!
+    {{-- Post Form Section (Initially hidden) --}}
+    <div id="postFormSection" class="hidden">
+        <form action="posttext" method="POST">
+            @csrf
+
+            <input type="hidden" name="account_id" id="selectedAccountId">
+
+            <div class="mb-3 flex items-center justify-between text-sm text-gray-600">
+                <div>
+                    Selected Account: <span id="selectedAccountName" class="font-semibold text-blue-700"></span>
+                </div>
+                <button type="button" onclick="resetAccount()" class="text-red-600 text-xs hover:underline">Change Account</button>
+            </div>
+
+            <!-- Post Data -->
+            <section class="bg-gray-100 rounded-lg p-4 space-y-3">
+                <h2 class="font-semibold text-gray-700">Post Data:</h2>
+                <input class="w-full border border-gray-300 rounded px-3 py-1 text-xs text-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                       placeholder="Link to share" type="text" name="link" />
+                <textarea class="w-full border border-gray-300 rounded px-3 py-1 text-xs text-gray-600 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          placeholder="Caption" rows="4" name="caption"></textarea>
+                <div>
+                    <h3 class="font-semibold text-gray-700 text-xs mb-1">Text Background:</h3>
+                    <button class="w-16 h-16 border border-gray-300 rounded flex items-center justify-center text-blue-600 text-3xl font-light" type="button">+</button>
+                </div>
+                <div class="flex items-center space-x-3 text-xs">
+                    <span class="font-semibold text-gray-700">Publishing Options:</span>
+                    <button class="bg-orange-400 text-orange-900 px-2 rounded text-[10px] font-normal" type="button">Publish Now</button>
+                    <a class="text-blue-600" href="#">Schedule</a>
+                </div>
+            </section>
+
+            <!-- Destination Page -->
+            <section class="bg-gray-100 rounded-lg p-4 mt-6 mb-6">
+                <h2 class="font-semibold text-gray-700 mb-3">Destination Page</h2>
+                <div class="bg-white rounded border border-gray-300 flex items-center justify-between px-4 py-3">
+                    <label class="flex items-center space-x-3">
+                        <input class="w-4 h-4 border border-gray-300 rounded text-blue-600 focus:ring-blue-500" type="checkbox" name="destination[]" />
+                        <div class="w-8 h-8 rounded-full bg-orange-400 flex items-center justify-center text-white font-semibold text-sm">T</div>
+                        <div class="text-xs text-gray-700">
+                            <div class="font-semibold">TEST API</div>
+                            <div class="text-gray-400 text-[9px]">0 followers</div>
+                        </div>
+                    </label>
+                    <button class="w-8 h-8 border border-gray-300 rounded flex items-center justify-center text-blue-700" type="button">
+                        <i class="fas fa-comment-alt"></i>
+                    </button>
+                </div>
+            </section>
+        </form>
     </div>
+</div>
 
-    <!-- Account Info -->
-    <section class="mb-6 rounded-lg border border-gray-200 bg-gray-100 p-4">
-        <h3 class="font-semibold mb-3">Choose an account</h3>
-        <div class="bg-white flex items-center gap-3 px-4 py-2 rounded">
-            <img alt="Profile Image" class="w-10 h-10 rounded-full object-cover" src="https://storage.googleapis.com/a1aa/image/ff197e69-4180-49f5-f5be-4ebf49aa6d60.jpg" />
-            <span class="text-sm">Keo Asya</span>
-        </div>
-        <a class="text-blue-600 text-sm mt-2 inline-block" href="#">Change Account</a>
-    </section>
-
-    <!-- Upload Form -->
-    <form id="uploadForm" action="{{ url('postphoto') }}" method="POST" enctype="multipart/form-data">
-        @csrf
-
-        <!-- Upload Button & Preview -->
-        <div class="bg-gray-300 rounded-md p-6 mb-3 flex flex-col items-center cursor-pointer">
-            <input accept="image/*" class="hidden" id="uploadInput" name="photo" type="file" onchange="handlePreview(event)" />
-            <div id="previewWrapper" class="w-full flex justify-center items-center mb-2">
-                <img id="videoPreview" class="hidden object-contain rounded shadow max-h-64 w-full sm:max-w-[80%] md:max-w-[70%] lg:max-w-[60%]" />
-            </div>
-            <button type="button" onclick="document.getElementById('uploadInput').click()"
-                class="bg-blue-600 text-white font-semibold text-xs px-4 py-2 rounded-md flex items-center gap-1 hover:bg-blue-700">
-                <i class="fas fa-plus"></i> Add Photo
-            </button>
-        </div>
-
-        <!-- Caption -->
-        <div class="bg-blue-100 border border-blue-300 rounded-md p-3 relative text-sm">
-            <div class="absolute top-0 left-0 bg-blue-400 text-white text-xs rounded-br-md px-2 py-0.5">1</div>
-            <textarea name="caption" placeholder="Caption"
-                class="border border-blue-300 rounded px-2 py-1 text-xs font-mono resize w-full" rows="3"></textarea>
-            <div class="flex gap-4 text-xs mt-2">
-                <label class="flex items-center gap-1 text-orange-600">
-                    <input type="radio" name="publish" value="now" checked /> Publish Now
-                </label>
-                <label class="flex items-center gap-1 text-blue-700">
-                    <input type="radio" name="publish" value="schedule" /> Schedule
-                </label>
-            </div>
-        </div>
-
-        <!-- Submit -->
-        <div class="mt-4 flex justify-end">
-            <button type="submit"
-                class="bg-green-600 text-white font-semibold text-xs px-5 py-2 rounded-md hover:bg-green-700 focus:ring-2 focus:ring-green-400">
-                Post
-            </button>
-        </div>
-    </form>
+<!-- Footer Post Bar -->
+<div id="footerPostBar" class="hidden fixed bottom-0 left-0 w-full bg-gray-600 bg-opacity-90 text-white flex items-center gap-3 px-4 py-2 text-xs select-none">
+    <label class="flex items-center gap-1 cursor-pointer">
+        <input class="w-4 h-4" type="checkbox" />
+        <span>Select All</span>
+    </label>
+    <span class="bg-gray-700 rounded px-2 py-0.5">0</span>
+    <div class="flex-grow"></div>
+    <select class="bg-white text-gray-900 text-xs rounded px-2 py-1 outline-none">
+        <option>Delay 5 sec</option>
+        <option>Delay 10 sec</option>
+        <option>Delay 15 sec</option>
+    </select>
+    <button class="ml-2 bg-blue-600 hover:bg-blue-700 rounded px-4 py-1 text-xs font-semibold flex items-center gap-1">
+        POST <i class="fas fa-arrow-right"></i>
+    </button>
 </div>
 
 <script>
-    function handlePreview(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const preview = document.getElementById('videoPreview');
-        preview.src = URL.createObjectURL(file);
-        preview.classList.remove('hidden');
-        preview.onload = () => URL.revokeObjectURL(preview.src);
+    function selectAccount(id, name) {
+        document.getElementById('selectedAccountId').value = id;
+        document.getElementById('selectedAccountName').textContent = name;
+        document.getElementById('postFormSection').classList.remove('hidden');
+        document.getElementById('footerPostBar').classList.remove('hidden');
+        // Optional: scroll into view
+        document.getElementById('postFormSection').scrollIntoView({ behavior: 'smooth' });
     }
 
-    document.getElementById('uploadForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        const form = e.target;
-        const fileInput = document.getElementById('uploadInput');
-        const file = fileInput.files[0];
-
-        if (!file) {
-            alert("Please select a photo.");
-            return;
-        }
-
-        if (!file.type.startsWith("image/")) {
-            alert("Only image files are allowed.");
-            return;
-        }
-
-        if (file.size > 10 * 1024 * 1024) {
-            alert("Max file size is 10MB.");
-            return;
-        }
-
-        const formData = new FormData(form);
-        const xhr = new XMLHttpRequest();
-
-        const progressContainer = document.getElementById('progressContainer');
-        const progressBar = document.getElementById('progressBar');
-        const percentText = document.getElementById('percentText');
-        const successMessage = document.getElementById('successMessage');
-        const spinner = document.getElementById('uploadingSpinner');
-        const submitBtn = form.querySelector('button[type="submit"]');
-
-        progressBar.style.width = "0%";
-        percentText.innerText = "0%";
-        progressContainer.classList.remove('hidden');
-        successMessage.classList.add('hidden');
-        spinner.classList.remove('hidden');
-        submitBtn.disabled = true;
-        submitBtn.classList.add("opacity-60", "cursor-not-allowed");
-
-        xhr.upload.addEventListener("progress", function (e) {
-            if (e.lengthComputable) {
-                const percent = Math.round((e.loaded / e.total) * 100);
-                progressBar.style.width = percent + "%";
-                percentText.innerText = percent + "%";
-            }
-        });
-
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4) {
-                spinner.classList.add('hidden');
-                submitBtn.disabled = false;
-                submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
-
-                if (xhr.status === 200) {
-                    successMessage.classList.remove("hidden");
-                } else if (xhr.status === 422) {
-                    const res = JSON.parse(xhr.responseText);
-                    let errors = '';
-                    for (let field in res.errors) {
-                        errors += `⚠️ ${res.errors[field][0]}\n`;
-                    }
-                    alert(errors);
-                } else {
-                    alert("Upload failed. Please try again.");
-                }
-
-                setTimeout(() => {
-                    progressContainer.classList.add('hidden');
-                    progressBar.style.width = "0%";
-                    percentText.innerText = "0%";
-                }, 2000);
-            }
-        };
-
-        xhr.open("POST", form.action);
-        xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('input[name="_token"]').value);
-        xhr.send(formData);
-    });
+    function resetAccount() {
+        // Clear selection
+        document.getElementById('selectedAccountId').value = '';
+        document.getElementById('selectedAccountName').textContent = '';
+        document.getElementById('postFormSection').classList.add('hidden');
+        document.getElementById('footerPostBar').classList.add('hidden');
+        // Scroll to top of account list
+        document.getElementById('accountSelection').scrollIntoView({ behavior: 'smooth' });
+    }
 </script>
 
 @endsection

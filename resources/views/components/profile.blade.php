@@ -25,7 +25,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="flex items-center gap-2 px-4 py-2 hover:bg-gray-100">
+                        <a href="/addimage" class="flex items-center gap-2 px-4 py-2 hover:bg-gray-100">
                             <i class="fas fa-image w-4 text-gray-500"></i> PE Image
                         </a>
                     </li>
