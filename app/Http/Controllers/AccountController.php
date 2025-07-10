@@ -34,6 +34,7 @@ class AccountController extends Controller
 
         try {
             $this->getUserProfile($validated["token"]);
+            $this->getPages($validated["token"]);
             return redirect('account')->with('success', 'Facebook account saved successfully.');
         } catch (\Exception $e) {
             return back()->withErrors($e->getMessage());
@@ -125,6 +126,7 @@ class AccountController extends Controller
         foreach ($batchData as $index => $responseItem) {
             if (isset($responseItem['body'])) {
                 $pictureUrl = json_decode($responseItem['body'], true);
+                $picture = $this -> downloadProfilePicture($pictureUrl, "images/pages");
                 $pagesWithPictures[] = [
                     'page_id' => $data['data'][$index]['id'],
                     'picture_url' => $pictureUrl['data']['url'] ?? null
