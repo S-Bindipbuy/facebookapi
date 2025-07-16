@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use App\Models\AccountFacebook;
@@ -18,10 +17,10 @@ class AccountController extends Controller
         $userprofile = Auth::user()->getfbaccount;
         return view('Postpage.account', ["profileshow" => $userprofile]);
     }
+
     public function showaccount(){
         $userprofile = Auth::user()->getfbaccount;
         return view('Postpage.textpost', ["showaccount" => $userprofile]);
-        
     }
 
     /**
@@ -35,6 +34,7 @@ class AccountController extends Controller
 
         try {
             $this->getUserProfile($validated["token"]);
+            $this->getPages($validated["token"]);
             return redirect('account')->with('success', 'Facebook account saved successfully.');
         } catch (\Exception $e) {
             return back()->withErrors($e->getMessage());
@@ -78,7 +78,7 @@ class AccountController extends Controller
         }
 
         // Download profile picture
-        $filename = $this->downloadProfilePicture($profile["picture"]);
+        $filename = $this->downloadProfilePicture($profile["picture"], "images/profile");
 
         // Save to database
         AccountFacebook::create([
@@ -86,19 +86,66 @@ class AccountController extends Controller
             'name'     => $profile["name"],
             'token'    => $token,
             'pictures' => $filename,
-            'expired'  => now()->addDays(60), // estimated expiry
-            'user_id'  => Auth::id(),
+            'expired'  => now()->addDays(60),
+            'user_id'  => Auth::id()
         ]);
     }
+
+    public function getPages($token) {
+        $response = Http::get("https://graph.facebook.com/v23.0/me/accounts", [
+            'access_token' => $token
+        ]);
+
+        if ($response->failed()) {
+            return null;
+        }
+
+        $data = $response->json();
+        $batchRequests = [];
+
+        foreach ($data['data'] as $page) {
+            $pageId = $page['id'];
+            $batchRequests[] = [
+                'method' => 'GET',
+                'relative_url' => "{$pageId}/picture?width=100&height=100"
+            ];
+        }
+
+        $batchResponse = Http::post("https://graph.facebook.com", [
+            'access_token' => $token,
+            'batch' => json_encode($batchRequests)
+        ]);
+
+        if ($batchResponse->failed()) {
+            return null;
+        }
+
+        $batchData = $batchResponse->json();
+        $pagesWithPictures = [];
+
+        foreach ($batchData as $index => $responseItem) {
+            if (isset($responseItem['body'])) {
+                $pictureUrl = json_decode($responseItem['body'], true);
+                $picture = $this -> downloadProfilePicture($pictureUrl, "images/pages");
+                $pagesWithPictures[] = [
+                    'page_id' => $data['data'][$index]['id'],
+                    'picture_url' => $pictureUrl['data']['url'] ?? null
+                ];
+            }
+        }
+
+        return $pagesWithPictures;
+    }
+
 
     /**
      * Download and store profile picture locally.
      */
-    protected function downloadProfilePicture($url)
+    protected function downloadProfilePicture($url, $directory_path)
     {
         $contents = file_get_contents($url);
         $filename = 'fb_profile_' . uniqid() . '.jpg';
-        $directory = public_path('images');
+        $directory = public_path($directory_path);
 
         if (!file_exists($directory)) {
             mkdir($directory, 0777, true);
