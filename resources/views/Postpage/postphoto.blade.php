@@ -9,10 +9,10 @@
     <div id="accountSelection" class="bg-gray-100 rounded-lg p-4 mb-6">
         <h3 class="font-semibold text-gray-900 mb-2">Choose an account</h3>
         <ul class="divide-y divide-gray-200 border border-gray-200 rounded-md overflow-hidden">
-            @foreach ($showaccount as $profile)
+            @foreach ($getuser as $profile)
                 <li onclick="selectAccount('{{ $profile['id'] }}', '{{ $profile['name'] }}')" class="cursor-pointer hover:bg-gray-200 transition flex items-center justify-between py-2 px-3">
                     <div class="flex items-center space-x-3">
-                        <img class="w-8 h-8 rounded-full object-cover" src="{{ asset('images/' . $profile['pictures']) }}" alt="Profile Image" />
+                        <img class="w-8 h-8 rounded-full object-cover" src="{{ asset('images/profile/' . $profile['pictures']) }}" alt="Profile Image" />
                         <span class="text-gray-600 text-sm">{{ $profile['name'] }}</span>
                     </div>
                 </li>
@@ -54,21 +54,38 @@
 
             <!-- Destination Page -->
             <section class="bg-gray-100 rounded-lg p-4 mt-6 mb-6">
-                <h2 class="font-semibold text-gray-700 mb-3">Destination Page</h2>
-                <div class="bg-white rounded border border-gray-300 flex items-center justify-between px-4 py-3">
-                    <label class="flex items-center space-x-3">
-                        <input class="w-4 h-4 border border-gray-300 rounded text-blue-600 focus:ring-blue-500" type="checkbox" name="destination[]" />
-                        <div class="w-8 h-8 rounded-full bg-orange-400 flex items-center justify-center text-white font-semibold text-sm">T</div>
-                        <div class="text-xs text-gray-700">
-                            <div class="font-semibold">TEST API</div>
-                            <div class="text-gray-400 text-[9px]">0 followers</div>
-                        </div>
-                    </label>
-                    <button class="w-8 h-8 border border-gray-300 rounded flex items-center justify-center text-blue-700" type="button">
-                        <i class="fas fa-comment-alt"></i>
-                    </button>
+    <h2 class="font-semibold text-gray-700 mb-3">Destination Page</h2>
+
+    @forelse ($getpage as $page)
+        <div class="bg-white rounded border border-gray-300 flex items-center justify-between px-4 py-3 mb-2">
+            <label class="flex items-center space-x-3">
+                <input class="w-4 h-4 border border-gray-300 rounded text-blue-600 focus:ring-blue-500"
+                       type="checkbox" name="destination[]" value="{{ $page->id }}" />
+                
+                @if (!empty($page->pictures))
+                    <img src="{{ asset('images/page/' . $page->pictures) }}"
+                         alt="Page Picture"
+                         class="w-8 h-8 rounded-full object-cover" />
+                @else
+                    <div class="w-8 h-8 rounded-full bg-orange-400 flex items-center justify-center text-white font-semibold text-sm">
+                        {{ strtoupper(substr($page->name ?? 'P', 0, 1)) }}
+                    </div>
+                @endif
+
+                <div class="text-xs text-gray-700">
+                    <div class="font-semibold">{{ $page->name }}</div>
+                    <div class="text-gray-400 text-[9px]">0 followers</div> {{-- Update with actual followers if available --}}
                 </div>
-            </section>
+            </label>
+            <button class="w-8 h-8 border border-gray-300 rounded flex items-center justify-center text-blue-700" type="button">
+                <i class="fas fa-comment-alt"></i>
+            </button>
+        </div>
+    @empty
+        <p class="text-sm text-gray-500">No pages found.</p>
+    @endforelse
+</section>
+
         </form>
     </div>
 </div>

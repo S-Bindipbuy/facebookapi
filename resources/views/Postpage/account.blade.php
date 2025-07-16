@@ -45,7 +45,7 @@
                     <li class="flex items-center justify-between border-b border-gray-300 py-2">
                         <div class="flex items-center space-x-3">
                             <img class="w-8 h-8 rounded-full object-cover"
-                                src="{{ asset('images/' . $profile['pictures']) }}" alt="Profile Image" />
+                                src="{{ asset('images/profile/' . $profile['pictures']) }}" alt="Profile Image" />
                             <span class="text-gray-600 text-sm">{{ $profile['name'] }}</span>
                         </div>
 

@@ -28,22 +28,24 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::get('/delete', function () {
         return view('Postpage.delete');
     });
-    Route::get('/textpost', [AccountController::class, "showaccount"]);
-    Route::post('/textpost', [PostController::class, 'postText']);
-    Route::get('postvideo', function () {
-        return view('Postpage.videope',["showaccount"=>Auth::user()->getfbaccount]);
-    });
-    Route::post('Uploadvideo', [FacebookController::class, "uploadVideo"]);
-    Route::get('/postphoto', function () {
-        return view('Postpage.postphoto',["showaccount"=>Auth::user()->getfbaccount]);
-    });
-    Route::post('postphoto', [FacebookController::class, "uploadPhoto"]);
+
+    Route::get('/getpage/{id}',[PostController::class,"getpage"]);
+    Route::get('/textpost', [PostController::class, "posttext"]);
+    Route::get("/postphoto",[PostController::class,"postphoto"]);
+    Route::get("/postvideo",[PostController::class,"postvideo"]);
+    Route::post("/uploadvideo",[PostController::class,"uploadvideo"]);
+
+
+
+
+
+
     Route::get('/account', function () {
-    return view('Postpage.account');
+        return view('Postpage.account');
     });
     Route::get("/account", [AccountController::class, 'index']);
-    Route::post('/deleteaccount',[AccountController::class,'deleteaccount']);
-    Route::post('/saveaccount',[AccountController::class,'saveaccount']);
+    Route::post('/deleteaccount', [AccountController::class, 'deleteaccount']);
+    Route::post('/saveaccount', [AccountController::class, 'saveaccount']);
 });
 
 
@@ -72,4 +74,3 @@ Route::get('/regester', function () {
     return view('Postpage.regester');
 })->name("register");
 Route::post('/regester', [RegesterController::class, 'register']);
-

@@ -12,4 +12,5 @@ class Pages extends Model
         return $this->belongsTo(Pages::class);
 
     }
+    protected $hidden = ["token"];
 }

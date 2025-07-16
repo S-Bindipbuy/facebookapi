@@ -6,6 +6,7 @@
     <title>
         No Name
     </title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite('resources/css/app.css')
     <script src="https://cdn.tailwindcss.com"></script>
   <link
