@@ -33,12 +33,6 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::get('/textpost', [PostController::class, "posttext"]);
     Route::get("/postphoto",[PostController::class,"postphoto"]);
     Route::get("/postvideo",[PostController::class,"postvideo"]);
-    Route::post("/uploadvideo",[PostController::class,"uploadvideo"]);
-
-
-
-
-
 
     Route::get('/account', function () {
         return view('Postpage.account');

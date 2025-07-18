@@ -244,37 +244,57 @@
         const formData = new FormData();
         formData.append('page_id', page);
 
+        let valid = true;
+
         previews.forEach((preview, index) => {
-            const title = preview.querySelector('input[type="text"]').value;
-            const desc = preview.querySelector('textarea').value;
-            formData.append(`videos[${index}]`, files[index]);
-            formData.append(`titles[${index}]`, title);
-            formData.append(`descriptions[${index}]`, desc);
+            const file = files[index]; // ✅ Now this works
+            const title = preview.querySelector('input[type="text"]').value || file.name;
+            const desc = preview.querySelector('textarea').value || '';
+
+            if (!file || !(file instanceof File)) {
+                alert(`❗ Missing or invalid file for item ${index + 1}`);
+                valid = false;
+                return;
+            }
+
+            formData.append('videos[]', file);
+            formData.append('titles[]', title);
+            formData.append('descriptions[]', desc);
         });
 
+        if (!valid) return;
+
+        for (let [key, value] of formData.entries()) {
+            console.log(`${key}:`, value instanceof File ? value.name : value);
+        }
+
         try {
-            const response = await fetch('/uploadvideo', {
+            const response = await fetch('/api/uploadvideo', {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 },
                 body: formData
             });
-            const result = await response;
+
+            const result = await response.json();
             hideLoading();
+
             if (response.ok && result.success) {
                 alert('✅ Uploaded successfully!');
-                window.location.reload();
+                console.log(result.data);
             } else {
-                console.log(result);
+                console.error(result);
+                alert(`❌ Upload failed: ${result.message || 'Unknown error'}`);
             }
         } catch (error) {
             hideLoading();
-            console.log(error);
-        } finally {
-            postBtn.disabled = false;
-            postBtn.innerHTML = 'POST <i class="fas fa-arrow-right"></i>';
-        }
+            console.error(error);
+            alert('❌ Network error. Please try again.');
+            } finally {
+                postBtn.disabled = false;
+                postBtn.innerHTML = 'POST <i class="fas fa-arrow-right"></i>';
+            }
     }
 
     function showLoading() {
