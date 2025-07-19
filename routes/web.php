@@ -29,7 +29,7 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
         return view('Postpage.delete');
     });
 
-    Route::get('/getpage/{id}',[PostController::class,"getpage"]);
+    
     Route::get('/textpost', [PostController::class, "posttext"]);
     Route::get("/postphoto",[PostController::class,"postphoto"]);
     Route::get("/postvideo",[PostController::class,"postvideo"]);

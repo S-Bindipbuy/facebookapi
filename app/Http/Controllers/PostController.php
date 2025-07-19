@@ -52,12 +52,12 @@ public function postvideo(){
     }
 public function uploadvideo(Request $request)
 {
-        // $request->validate([
-        //     'page_id' => 'required|exists:pages,id',
-        //     'videos.*' => 'required|file|mimetypes:video/mp4|max:51200', // 50MB max
-        //     'titles.*' => 'nullable|string|max:255',
-        //     'descriptions.*' => 'nullable|string|max:1000',
-        // ]);
+        $request->validate([
+            'page_id' => 'required|exists:pages,id',
+            'videos.*' => 'required|file|mimetypes:video/mp4|max:51200', // 50MB max
+            'titles.*' => 'nullable|string|max:255',
+            'descriptions.*' => 'nullable|string|max:1000',
+        ]);
 
         $page = Pages::find($request->page_id);
 
@@ -71,7 +71,10 @@ public function uploadvideo(Request $request)
         $accessToken = $page->token;
         $pageId = $page->pageid;
         $successList = [];
-
+        $storevideo = storage_path("app/temp_videos");
+        if(!is_dir($storevideo)){
+            mkdir($storevideo,0775,true);
+        }
         foreach ($request->file('videos') as $index => $video) {
             $title = $request->input("titles.$index") ?? $video->getClientOriginalName();
             $description = $request->input("descriptions.$index") ?? '';

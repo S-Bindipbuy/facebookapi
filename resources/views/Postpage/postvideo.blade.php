@@ -146,7 +146,7 @@
 
     async function getpage(id) {
         try {
-            const response = await fetch(`http://localhost:8000/getpage/${id}`);
+            const response = await fetch(`/api/getpage/${id}`);
             const data = await response.json();
             const container = document.querySelector('#stepPage ul');
             container.innerHTML = '';
@@ -155,7 +155,7 @@
                 container.innerHTML = `<li class="text-gray-500 text-sm px-3 py-2">No pages found.</li>`;
                 return;
             }
-
+            console.log(data);
             data.forEach(page => {
                 const li = document.createElement('li');
                 li.className = 'cursor-pointer hover:bg-gray-200 transition flex items-center justify-between py-2 px-3';

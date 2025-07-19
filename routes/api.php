@@ -8,3 +8,4 @@ use App\Http\Controllers\PostController;
 //     return $request->user();
 // })->middleware('auth:sanctum');
 Route::post("/uploadvideo",[PostController::class,"uploadvideo"]);
+Route::get('/getpage/{id}',[PostController::class,"getpage"]);
