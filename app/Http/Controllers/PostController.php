@@ -81,9 +81,9 @@ public function uploadvideo(Request $request)
 
             try {
                 // Save temporarily
-                $filename = $video -> getClientOriginalName();
-                $tempPath = $video->move(storage_path("app/temp_videos/", $filename));
-                $fullPath = storage_path("app/{$tempPath}");
+                $filename = uniqid() . '.' . $video -> getClientOriginalExtension();
+                $move = $video->move(storage_path("app/temp_videos/"), $filename);
+                $fullPath = $move -> getRealPath();
 
                 if (!file_exists($fullPath)) {
                     \Log::error("File not found: {$fullPath}");
@@ -92,18 +92,15 @@ public function uploadvideo(Request $request)
 
                 // Upload to Facebook
                 $response = Http::attach(
-                    'source',
-                    file_get_contents($fullPath),
-                    $video->getClientOriginalName()
+                    'source', fopen($fullPath, "r")
                 )->post("https://graph.facebook.com/v23.0/{$pageId}/videos", [
                     'access_token' => $accessToken,
                     'title' => $title,
                     'description' => $description,
                 ]);
 
-                Storage::delete($tempPath);
+                unlink($fullPath);
 
-                // $successList[] = 8;
                 if ($response->successful()) {
                     $successList[] = $response->json();
                 } else {
