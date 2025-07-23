@@ -19,8 +19,8 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
     Route::get('/allpost', function () {
         return view('Postpage.allpost');
     });
-    Route::get('/downloard', function () {
-        return view('Postpage.downloard');
+    Route::get('/download', function () {
+        return view('Download.download');
     });
     Route::get('/clone', function () {
         return view('Postpage.clone');
@@ -29,10 +29,19 @@ Route::middleware(App\Http\Middleware\checklogin::class)->group(function () {
         return view('Postpage.delete');
     });
 
+    Route::get('/downloadvideo', [DownloadController::class, 'showForm'])->name('download.form');
     
+    // Handle POST form submission and fetch video info
+    Route::post('/getvideo', [DownloadController::class, 'getvideo'])->name('download.getvideo');
+
+    // Download the selected video format by redirecting or streaming
+    Route::get('/download-video', [DownloadController::class, 'downloadVideo'])->name('download.video');
+
+
+
     Route::get('/textpost', [PostController::class, "posttext"]);
-    Route::get("/postphoto",[PostController::class,"postphoto"]);
-    Route::get("/postvideo",[PostController::class,"postvideo"]);
+    Route::get("/postphoto", [PostController::class, "postphoto"]);
+    Route::get("/postvideo", [PostController::class, "postvideo"]);
 
     Route::get('/account', function () {
         return view('Postpage.account');
@@ -68,3 +77,5 @@ Route::get('/regester', function () {
     return view('Postpage.regester');
 })->name("register");
 Route::post('/regester', [RegesterController::class, 'register']);
+
+

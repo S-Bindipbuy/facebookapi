@@ -41,10 +41,10 @@
     <!-- Tab bar -->
     <div
         class="max-w-7xl mx-auto border-t border-b border-gray-300 flex flex-wrap text-xs font-normal text-gray-700 select-none">
-        <x-breadcrumb :active="request()->is('allpost')" link="/allpost" icon="fas fa-pen-square">Post</x-breadcrumb>
+        <x-breadcrumb :active="request()->is('allpost','postvideo','textpost','postphoto')" link="/allpost" icon="fas fa-pen-square">Post</x-breadcrumb>
         <x-breadcrumb :active="request()->is('clone')" link="/clone" icon="fas fa-clone">Clone</x-breadcrumb>
         <x-breadcrumb :active="request()->is('delete')" link="/delete" icon="fas fa-trash-alt text-red-600">Delete</x-breadcrumb>
-        <x-breadcrumb :active="request()->is('downloard')" link="/downloard" icon="fas fa-download text-green-700">Download</x-breadcrumb>
+        <x-breadcrumb :active="request()->is('download','youtube','getvideo')" link="/download" icon="fas fa-download text-green-700">Download</x-breadcrumb>
     </div>
     <!-- Content -->
     @yield('content')
